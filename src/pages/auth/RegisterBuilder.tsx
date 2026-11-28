@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
+import { Home, Loader2 } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -71,6 +71,14 @@ export default function RegisterBuilder() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 p-4">
       <Card className="w-full max-w-lg">
         <CardHeader className="text-center space-y-2">
+          <div className="flex justify-start">
+            <Button variant="ghost" size="sm" asChild>
+              <Link to="/">
+                <Home className="mr-2 h-4 w-4" />
+                Home
+              </Link>
+            </Button>
+          </div>
           <h1 className="text-2xl font-semibold">Register as a Web3 Builder</h1>
           <p className="text-sm text-muted-foreground">Showcase your onchain work and ship for great Web3 startups.</p>
         </CardHeader>

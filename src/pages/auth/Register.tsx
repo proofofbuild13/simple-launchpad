@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from "react-router-dom";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Building2, Code2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Building2, Code2, Home } from "lucide-react";
 
 export default function Register() {
   const [sp] = useSearchParams();
@@ -8,6 +9,14 @@ export default function Register() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 p-4">
       <div className="w-full max-w-3xl space-y-6">
+        <div className="flex justify-start">
+          <Button variant="ghost" size="sm" asChild>
+            <Link to="/">
+              <Home className="mr-2 h-4 w-4" />
+              Home
+            </Link>
+          </Button>
+        </div>
         <div className="text-center space-y-2">
           <Link to="/" className="inline-flex items-center justify-center gap-2">
             <img src="/logo.png" alt="proof_of_Build" className="h-8 w-8 object-contain" />
