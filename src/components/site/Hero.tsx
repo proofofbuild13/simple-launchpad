@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { ArrowUpRight, Sparkles } from "lucide-react";
+import { ArrowUpRight, Building2, Code2, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export const Hero = () => (
@@ -20,16 +20,19 @@ export const Hero = () => (
           walkthroughs from builders, then shortlist the people whose work best fits your brief.
         </p>
         <div className="mt-10 flex flex-wrap gap-3 animate-fade-up" style={{ animationDelay: '180ms' }}>
-          <Link to="/register/startup">
-            <Button size="lg" className="bg-ink text-ink-foreground hover:bg-ink/90 h-12 px-6 text-base shadow-card">
-              Post a challenge <ArrowUpRight className="ml-1 h-4 w-4" />
-            </Button>
-          </Link>
-          <Link to="/browse">
-            <Button size="lg" variant="outline" className="h-12 px-6 text-base border-foreground/20 hover:bg-secondary">
-              Browse challenges
-            </Button>
-          </Link>
+          <Button asChild size="lg" className="bg-ink text-ink-foreground hover:bg-ink/90 h-12 px-6 text-base shadow-card">
+            <Link to="/register/startup">
+              <Building2 className="mr-2 h-4 w-4" />
+              I'm a Startup
+              <ArrowUpRight className="ml-1 h-4 w-4" />
+            </Link>
+          </Button>
+          <Button asChild size="lg" variant="outline" className="h-12 px-6 text-base border-foreground/20 hover:bg-secondary">
+            <Link to="/register/builder">
+              <Code2 className="mr-2 h-4 w-4" />
+              I'm a Builder
+            </Link>
+          </Button>
         </div>
         <div className="mt-12 flex items-center gap-6 text-xs font-mono text-muted-foreground animate-fade-up" style={{ animationDelay: '240ms' }}>
           <div><span className="text-foreground font-semibold">Crypto & Web3</span> projects</div>

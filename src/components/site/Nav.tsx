@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
+import { LogIn } from "lucide-react";
 
 export const Nav = () => {
   const [scrolled, setScrolled] = useState(false);
@@ -41,6 +42,7 @@ export const Nav = () => {
             proof_of_Build
           </span>
         </Link>
+
         <div
           className={`hidden md:flex items-center transition-all duration-500 ${
             scrolled
@@ -53,26 +55,45 @@ export const Nav = () => {
           <a href="#builders" className="hover:opacity-100 transition-opacity">Builders</a>
           <a href="#pricing" className="hover:opacity-100 transition-opacity">Pricing</a>
         </div>
-        <div className="flex items-center gap-1.5 shrink-0">
-          {!scrolled && (
-            <Link to="/login">
-              <Button variant="ghost" size="sm" className="text-xs px-3">
-                Sign in
-              </Button>
+
+        <div className="flex items-center gap-1 shrink-0">
+          <Button
+            asChild
+            variant="ghost"
+            size="sm"
+            className={`h-9 px-2 sm:px-3 text-xs ${
+              scrolled ? "text-ink-foreground hover:bg-ink-foreground/10 hover:text-ink-foreground" : ""
+            }`}
+          >
+            <Link to="/login" aria-label="Sign in">
+              <LogIn className="h-4 w-4 sm:hidden" />
+              <span className="hidden sm:inline">Sign in</span>
+              <span className="sr-only sm:hidden">Sign in</span>
             </Link>
-          )}
-          <Link to="/register">
-            <Button
-              size="sm"
-              className={
-                scrolled
-                  ? "h-9 rounded-full bg-background text-foreground hover:bg-background/90 text-xs px-4"
-                  : "bg-ink text-ink-foreground hover:bg-ink/90 text-xs px-3 sm:px-4 sm:text-sm"
-              }
-            >
-              Get started
-            </Button>
-          </Link>
+          </Button>
+          <Button
+            asChild
+            size="sm"
+            className={`h-9 px-3 text-xs ${
+              scrolled
+                ? "rounded-full bg-background text-foreground hover:bg-background/90"
+                : "bg-ink text-ink-foreground hover:bg-ink/90"
+            }`}
+          >
+            <Link to="/register/startup">Startup</Link>
+          </Button>
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className={`h-9 px-3 text-xs ${
+              scrolled
+                ? "rounded-full border-ink-foreground/30 bg-transparent text-ink-foreground hover:bg-ink-foreground/10 hover:text-ink-foreground"
+                : "border-foreground/20 bg-background/70 hover:bg-secondary"
+            }`}
+          >
+            <Link to="/register/builder">Builder</Link>
+          </Button>
         </div>
       </nav>
     </header>
