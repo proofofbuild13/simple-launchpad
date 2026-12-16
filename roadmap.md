@@ -1,3 +1,3 @@
-- [ ] Replace generic landing/header entry points with clear Startup and Builder paths.
-- [ ] Redesign role selection, sign-in, and registration pages around those two account types.
-- [ ] Verify desktop/mobile entry points and role-aware auth navigation.
+- [x] Replace generic landing/header entry points with clear Startup and Builder paths.
+- [x] Redesign role selection, sign-in, and registration pages around those two account types.
+- [x] Verify desktop/mobile entry points and role-aware auth navigation.
