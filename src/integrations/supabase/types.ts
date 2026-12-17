@@ -2468,6 +2468,13 @@ export type Database = {
           verified: boolean
         }[]
       }
+      get_collective_like_counts: {
+        Args: { _entity_ids: string[] }
+        Returns: {
+          entity_id: string
+          like_count: number
+        }[]
+      }
       get_escrow_summary: {
         Args: { _contract_id: string }
         Returns: {
