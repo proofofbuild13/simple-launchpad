@@ -1,3 +1,4 @@
 - [x] Replace generic landing/header entry points with clear Startup and Builder paths.
 - [x] Redesign role selection, sign-in, and registration pages around those two account types.
 - [x] Verify desktop/mobile entry points and role-aware auth navigation.
+- [ ] Verify and secure the selected database access rules using the chosen discovery model; keep individual engagement histories private and preserve public counts.
