@@ -4,30 +4,44 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
-import { Check, Code2, Loader2 } from "lucide-react";
+import { Check, Code2, Loader2, ShieldCheck } from "lucide-react";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
 import { AuthShell } from "./AuthShell";
+import { OAuthButtons } from "./OAuthButtons";
 
-const domains = [
-  "Frontend Development",
-  "Backend Development",
-  "Full-stack Development",
-  "Mobile Development",
+const coreDomains = [
+  "Crypto / Web3",
   "AI / Machine Learning",
+  "Robotics / Autonomous Systems",
+];
+
+const generalDomains = [
+  "Full-stack Development",
+  "Backend Development",
+  "Frontend Development",
+  "Mobile Development",
   "Data Science & Engineering",
   "Data/Business Analyst",
   "DevOps & Cloud",
   "UI/UX Design",
-  "Blockchain / Web3",
-  "Robotics / Autonomous Systems",
   "Other",
+];
+
+const builderPromises = [
+  "Your IP stays yours unless you sign a paid milestone contract.",
+  "Existing repos, demos, and hackathon projects count—you don't always have to build from scratch.",
+  "0% platform fee for builders—you keep the full milestone amount.",
 ];
 
 export default function RegisterBuilder() {
@@ -42,11 +56,15 @@ export default function RegisterBuilder() {
     experience_level: "",
     domain: "",
   });
+  const [agreed, setAgreed] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [oauthLoading, setOauthLoading] = useState(false);
   const navigate = useNavigate();
   const [sp] = useSearchParams();
   const requestedRedirect = sp.get("redirect");
-  const redirect = requestedRedirect || "/collective";
+  const redirect = requestedRedirect && requestedRedirect.startsWith("/") && !requestedRedirect.startsWith("//")
+    ? requestedRedirect
+    : "/collective";
   const redirectQuery = requestedRedirect ? `?redirect=${encodeURIComponent(requestedRedirect)}` : "";
   const signInHref = `/login?role=builder${requestedRedirect ? `&redirect=${encodeURIComponent(requestedRedirect)}` : ""}`;
   const startupSignupHref = `/register/startup${redirectQuery}`;
@@ -55,6 +73,11 @@ export default function RegisterBuilder() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!agreed) {
+      toast.error("Please agree to the Terms of Service and Privacy Policy to continue.");
+      return;
+    }
+
     setLoading(true);
     const { data, error } = await supabase.auth.signUp({
       email: form.email,
@@ -180,13 +203,41 @@ export default function RegisterBuilder() {
             </div>
 
             <div className="p-6 sm:p-8">
-              <div className="mb-6 space-y-1.5">
+              <div className="mb-5 space-y-1.5">
                 <h2 className="pb-auth-display-tight text-2xl sm:text-[1.75rem] text-[#121110]">
                   Create a Builder account
                 </h2>
                 <p className="text-sm text-[#433f3a]">
                   Add your details and the skills you want to be discovered for.
                 </p>
+              </div>
+
+              {/* Social signup (Google & GitHub via Supabase OAuth) */}
+              <OAuthButtons
+                role="builder"
+                redirect={redirect}
+                providers={["google", "github"]}
+                disabled={loading}
+                onLoadingChange={setOauthLoading}
+              />
+              <p className="mt-2.5 text-center text-[11px] text-[#666059]">
+                By continuing with Google or GitHub, you agree to the{" "}
+                <Link to="/terms" className="underline underline-offset-2 hover:text-[#121110]">
+                  Terms
+                </Link>{" "}
+                and{" "}
+                <Link to="/privacy" className="underline underline-offset-2 hover:text-[#121110]">
+                  Privacy Policy
+                </Link>
+                .
+              </p>
+
+              <div className="relative my-5 flex items-center">
+                <div className="flex-1 border-t border-[#121110]/12" />
+                <span className="px-3 pb-auth-mono text-[10px] uppercase tracking-[0.14em] text-[#666059]">
+                  or continue with email
+                </span>
+                <div className="flex-1 border-t border-[#121110]/12" />
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-4">
@@ -216,15 +267,35 @@ export default function RegisterBuilder() {
                       <SelectValue placeholder="Select your primary domain" />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl border-[#121110]/15 bg-white text-[#121110] shadow-xl">
-                      {domains.map((domain) => (
-                        <SelectItem
-                          key={domain}
-                          value={domain}
-                          className="rounded-lg focus:bg-[#ebe4ff] focus:text-[#121110]"
-                        >
-                          {domain}
-                        </SelectItem>
-                      ))}
+                      <SelectGroup>
+                        <SelectLabel className="pb-auth-mono text-[10px] uppercase tracking-[0.12em] text-[#666059]">
+                          Core domains
+                        </SelectLabel>
+                        {coreDomains.map((domain) => (
+                          <SelectItem
+                            key={domain}
+                            value={domain}
+                            className="rounded-lg focus:bg-[#ebe4ff] focus:text-[#121110]"
+                          >
+                            {domain}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                      <SelectSeparator className="bg-[#121110]/10" />
+                      <SelectGroup>
+                        <SelectLabel className="pb-auth-mono text-[10px] uppercase tracking-[0.12em] text-[#666059]">
+                          General roles &amp; other
+                        </SelectLabel>
+                        {generalDomains.map((domain) => (
+                          <SelectItem
+                            key={domain}
+                            value={domain}
+                            className="rounded-lg focus:bg-[#ebe4ff] focus:text-[#121110]"
+                          >
+                            {domain}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
                     </SelectContent>
                   </Select>
                 </div>
@@ -344,10 +415,57 @@ export default function RegisterBuilder() {
                   </div>
                 </div>
 
+                {/* Terms & Privacy consent checkbox */}
+                <div className="flex items-start gap-2.5 pt-1">
+                  <Checkbox
+                    id="terms-consent"
+                    checked={agreed}
+                    onCheckedChange={(checked) => setAgreed(checked === true)}
+                    className="mt-0.5 border-[#121110]/35 data-[state=checked]:bg-[#121110] data-[state=checked]:border-[#121110]"
+                    required
+                  />
+                  <Label
+                    htmlFor="terms-consent"
+                    className="text-xs leading-relaxed text-[#433f3a] font-normal cursor-pointer"
+                  >
+                    I agree to the{" "}
+                    <Link
+                      to="/terms"
+                      className="font-semibold text-[#121110] underline decoration-[#ff5c16] underline-offset-2 hover:text-[#d94306]"
+                    >
+                      Terms of Service
+                    </Link>{" "}
+                    and{" "}
+                    <Link
+                      to="/privacy"
+                      className="font-semibold text-[#121110] underline decoration-[#ff5c16] underline-offset-2 hover:text-[#d94306]"
+                    >
+                      Privacy Policy
+                    </Link>
+                    .
+                  </Label>
+                </div>
+
+                {/* Compact 3-point Builder Promise box */}
+                <div className="rounded-2xl border border-[#121110]/12 bg-[#f5f3ee] p-4 space-y-2.5">
+                  <div className="flex items-center gap-2 pb-auth-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#121110]">
+                    <ShieldCheck className="h-3.5 w-3.5 text-[#ff5c16]" aria-hidden="true" />
+                    <span>Builder Promise</span>
+                  </div>
+                  <ul className="space-y-1.5 text-xs text-[#433f3a] leading-snug">
+                    {builderPromises.map((point) => (
+                      <li key={point} className="flex items-start gap-2">
+                        <span className="mt-1 h-1.5 w-1.5 rounded-full bg-[#ff5c16] shrink-0" aria-hidden="true" />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
                 <Button
                   type="submit"
                   className="pb-auth-pill-dark mt-2 h-12 w-full text-[15px] font-semibold hover:bg-[#272523] focus-visible:ring-0 focus-visible:ring-offset-0"
-                  disabled={loading}
+                  disabled={loading || oauthLoading || !agreed}
                 >
                   {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
                   Create Builder account

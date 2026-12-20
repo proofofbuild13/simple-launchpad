@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,18 +9,28 @@ import { toast } from "sonner";
 import { ArrowUpRight, Building2, Code2, Loader2, LockKeyhole } from "lucide-react";
 import { getRoleHomePath } from "@/lib/authNavigation";
 import { AuthShell } from "./AuthShell";
+import { OAuthButtons } from "./OAuthButtons";
 
 type AccountType = "startup" | "builder";
+
+const safeRelativePath = (value: string | null | undefined): string | null => {
+  if (!value || !value.startsWith("/") || value.startsWith("//")) return null;
+  return value;
+};
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [accountType, setAccountType] = useState<AccountType | "">("");
   const [loading, setLoading] = useState(false);
+  const [oauthLoading, setOauthLoading] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const [sp] = useSearchParams();
   const roleParam = sp.get("role");
-  const redirect = sp.get("redirect");
+  const fromState = (location.state as { from?: { pathname?: string; search?: string } } | null)?.from;
+  const fromPath = fromState?.pathname ? `${fromState.pathname}${fromState.search ?? ""}` : null;
+  const redirect = safeRelativePath(sp.get("redirect")) ?? safeRelativePath(fromPath);
 
   useEffect(() => {
     setAccountType(roleParam === "startup" || roleParam === "builder" ? roleParam : "");
@@ -168,7 +178,7 @@ export default function Login() {
             </div>
 
             <div className="p-6 sm:p-8">
-              <div className="mb-6 space-y-1.5">
+              <div className="mb-5 space-y-1.5">
                 <h2 className="pb-auth-display-tight text-2xl sm:text-[1.75rem] text-[#121110]">
                   Sign in to your account
                 </h2>
@@ -177,6 +187,23 @@ export default function Login() {
                     ? `Continue to your ${accountType === "startup" ? "Startup" : "Builder"} space.`
                     : "Select Startup or Builder, then enter your email and password."}
                 </p>
+              </div>
+
+              {/* Social sign-in (Google & GitHub via Supabase OAuth) */}
+              <OAuthButtons
+                role={accountType}
+                redirect={redirect}
+                providers={["google", "github"]}
+                disabled={loading}
+                onLoadingChange={setOauthLoading}
+              />
+
+              <div className="relative my-5 flex items-center">
+                <div className="flex-1 border-t border-[#121110]/12" />
+                <span className="px-3 pb-auth-mono text-[10px] uppercase tracking-[0.14em] text-[#666059]">
+                  or continue with email
+                </span>
+                <div className="flex-1 border-t border-[#121110]/12" />
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-4">
@@ -248,7 +275,7 @@ export default function Login() {
                 <Button
                   type="submit"
                   className="pb-auth-pill-dark mt-2 h-12 w-full text-[15px] font-semibold hover:bg-[#272523] focus-visible:ring-0 focus-visible:ring-offset-0"
-                  disabled={loading || !accountType}
+                  disabled={loading || oauthLoading || !accountType}
                 >
                   {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
                   Sign in as {accountType === "startup" ? "Startup" : accountType === "builder" ? "Builder" : "..."}

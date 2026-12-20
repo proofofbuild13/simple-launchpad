@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 
 const sectionLinks = [
@@ -21,6 +21,8 @@ const menuSectionLinks = [
 export const Nav = () => {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  const resolveAnchor = (hash: string) => (pathname === "/" ? hash : `/${hash}`);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 28);
@@ -87,7 +89,7 @@ export const Nav = () => {
             {sectionLinks.map((link) => (
               <a
                 key={link.href}
-                href={link.href}
+                href={resolveAnchor(link.href)}
                 className="relative py-1 hover:text-[#121110] transition-colors after:absolute after:left-0 after:right-0 after:bottom-0 after:h-[2px] after:bg-[#ff5c16] after:scale-x-0 hover:after:scale-x-100 after:origin-left after:transition-transform after:duration-300"
               >
                 {link.label}
@@ -157,7 +159,7 @@ export const Nav = () => {
                   {menuSectionLinks.map((item) => (
                     <li key={item.href}>
                       <a
-                        href={item.href}
+                        href={resolveAnchor(item.href)}
                         onClick={() => setMenuOpen(false)}
                         className="group flex items-center justify-between py-2.5 text-2xl sm:text-3xl font-bold tracking-[-0.04em] text-[#121110] hover:text-[#d94306] transition-colors border-b border-[#121110]/8"
                       >

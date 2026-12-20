@@ -7,6 +7,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { AdminGuard } from "@/components/admin/AdminGuard";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import PublicOrDashboardLayout from "@/components/layout/PublicOrDashboardLayout";
 
 import Index from "./pages/Index.tsx";
 import NotFound from "./pages/NotFound.tsx";
@@ -15,6 +16,12 @@ import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 import RegisterStartup from "./pages/auth/RegisterStartup";
 import RegisterBuilder from "./pages/auth/RegisterBuilder";
+import OAuthCallback from "./pages/auth/OAuthCallback";
+import About from "./pages/site/About";
+import Privacy from "./pages/site/Privacy";
+import Terms from "./pages/site/Terms";
+import Security from "./pages/site/Security";
+import PublicLeaderboard from "./pages/site/PublicLeaderboard";
 import DashboardRouter from "./pages/dashboard/DashboardRouter";
 import PostProject from "./pages/projects/PostProject";
 import MyProjects from "./pages/projects/MyProjects";
@@ -80,10 +87,22 @@ const App = () => (
             <Route path="/register" element={<Register />} />
             <Route path="/register/startup" element={<RegisterStartup />} />
             <Route path="/register/builder" element={<RegisterBuilder />} />
+            <Route path="/auth/callback" element={<OAuthCallback />} />
+
+            <Route path="/about" element={<About />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/terms" element={<Terms />} />
+            <Route path="/security" element={<Security />} />
 
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/403" element={<Unauthorized />} />
             <Route path="/p/:id" element={<PublicProject />} />
+
+            <Route element={<PublicOrDashboardLayout />}>
+              <Route path="/browse" element={<BrowseProjects />} />
+              <Route path="/marketplace" element={<Marketplace />} />
+              <Route path="/leaderboard" element={<PublicLeaderboard />} />
+            </Route>
 
             <Route element={<AdminGuard><DashboardLayout /></AdminGuard>}>
               <Route path="/admin" element={<AdminDashboard />} />
@@ -117,8 +136,6 @@ const App = () => (
               <Route path="/projects/:id/leaderboard" element={<Leaderboard />} />
               <Route path="/projects/:id/submit" element={<SubmitSolution />} />
 
-              <Route path="/browse" element={<BrowseProjects />} />
-
               <Route path="/submissions" element={<MySubmissions />} />
               <Route path="/submissions/:id" element={<SubmissionReview />} />
               <Route path="/submissions/:id/edit" element={<EditSubmission />} />
@@ -148,7 +165,6 @@ const App = () => (
               <Route path="/saved-projects" element={<SavedProjects />} />
               <Route path="/saved-builders" element={<SavedBuilders />} />
 
-              <Route path="/marketplace" element={<Marketplace />} />
               <Route path="/builders/:id" element={<BuilderProfile />} />
               <Route path="/startups/:id" element={<StartupProfile />} />
 

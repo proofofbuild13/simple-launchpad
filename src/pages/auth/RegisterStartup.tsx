@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { AuthShell } from "./AuthShell";
+import { OAuthButtons } from "./OAuthButtons";
 
 export default function RegisterStartup() {
   const [form, setForm] = useState({
@@ -26,10 +27,13 @@ export default function RegisterStartup() {
     industry: "",
   });
   const [loading, setLoading] = useState(false);
+  const [oauthLoading, setOauthLoading] = useState(false);
   const navigate = useNavigate();
   const [sp] = useSearchParams();
   const requestedRedirect = sp.get("redirect");
-  const redirect = requestedRedirect || "/startup";
+  const redirect = requestedRedirect && requestedRedirect.startsWith("/") && !requestedRedirect.startsWith("//")
+    ? requestedRedirect
+    : "/startup";
   const redirectQuery = requestedRedirect ? `?redirect=${encodeURIComponent(requestedRedirect)}` : "";
   const signInHref = `/login?role=startup${requestedRedirect ? `&redirect=${encodeURIComponent(requestedRedirect)}` : ""}`;
   const builderSignupHref = `/register/builder${redirectQuery}`;
@@ -160,13 +164,41 @@ export default function RegisterStartup() {
             </div>
 
             <div className="p-6 sm:p-8">
-              <div className="mb-6 space-y-1.5">
+              <div className="mb-5 space-y-1.5">
                 <h2 className="pb-auth-display-tight text-2xl sm:text-[1.75rem] text-[#121110]">
                   Create a Startup account
                 </h2>
                 <p className="text-sm text-[#433f3a]">
                   Tell builders who you are and what your team is working on.
                 </p>
+              </div>
+
+              {/* Google signup via Supabase OAuth */}
+              <OAuthButtons
+                role="startup"
+                redirect={redirect}
+                providers={["google"]}
+                disabled={loading}
+                onLoadingChange={setOauthLoading}
+              />
+              <p className="mt-2.5 text-center text-[11px] text-[#666059]">
+                By continuing with Google, you agree to the{" "}
+                <Link to="/terms" className="underline underline-offset-2 hover:text-[#121110]">
+                  Terms
+                </Link>{" "}
+                and{" "}
+                <Link to="/privacy" className="underline underline-offset-2 hover:text-[#121110]">
+                  Privacy Policy
+                </Link>
+                .
+              </p>
+
+              <div className="relative my-5 flex items-center">
+                <div className="flex-1 border-t border-[#121110]/12" />
+                <span className="px-3 pb-auth-mono text-[10px] uppercase tracking-[0.14em] text-[#666059]">
+                  or continue with email
+                </span>
+                <div className="flex-1 border-t border-[#121110]/12" />
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-4">
@@ -291,7 +323,7 @@ export default function RegisterStartup() {
                 <Button
                   type="submit"
                   className="pb-auth-pill-dark mt-2 h-12 w-full text-[15px] font-semibold hover:bg-[#272523] focus-visible:ring-0 focus-visible:ring-offset-0"
-                  disabled={loading}
+                  disabled={loading || oauthLoading}
                 >
                   {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
                   Create Startup account

@@ -1,4 +1,5 @@
-import { Bot, Blocks, Cpu, FileCode2 } from "lucide-react";
+import { ArrowUpRight, Bot, Blocks, Cpu, FileCode2 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Reveal } from "./Reveal";
 
 const domains = [
@@ -74,16 +75,26 @@ export const ProjectShowcase = () => (
   <div className="bg-[#f5f3ee]">
     {/* Example challenges */}
     <section id="projects" className="container py-20 sm:py-28 md:py-32">
-      <Reveal className="max-w-3xl mb-14">
-        <span className="inline-flex items-center rounded-full bg-[#ff5c16] text-[#121110] px-3.5 py-1 pb-mono text-[10px] font-semibold uppercase tracking-[0.14em] mb-5">
-          Example challenges
-        </span>
-        <h2 className="pb-display-condensed text-[clamp(2.5rem,5.8vw,4.9rem)] text-[#121110]">
-          What could your team build?
-        </h2>
-        <p className="mt-5 max-w-2xl text-base sm:text-lg text-[#433f3a] leading-relaxed">
-          Illustrative project briefs—not live listings.
-        </p>
+      <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+        <div className="max-w-3xl">
+          <span className="inline-flex items-center rounded-full bg-[#ff5c16] text-[#121110] px-3.5 py-1 pb-mono text-[10px] font-semibold uppercase tracking-[0.14em] mb-5">
+            Example challenges
+          </span>
+          <h2 className="pb-display-condensed text-[clamp(2.5rem,5.8vw,4.9rem)] text-[#121110]">
+            What could your team build?
+          </h2>
+          <p className="mt-5 max-w-2xl text-base sm:text-lg text-[#433f3a] leading-relaxed">
+            Illustrative project briefs—not live listings.
+          </p>
+        </div>
+
+        <Link
+          to="/browse"
+          className="pb-pill-dark inline-flex w-fit items-center justify-center gap-2 h-12 sm:h-14 px-7 text-base font-semibold shrink-0"
+        >
+          <span>Browse projects</span>
+          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
       </Reveal>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

@@ -44,44 +44,30 @@ export const Hero = () => {
     <section className="relative overflow-hidden bg-[#f5f3ee]">
       {/* Architectural grid */}
       <div
-        className="absolute inset-0 pb-diagonal-grid opacity-70 pointer-events-none"
+        className="pointer-events-none absolute inset-0 z-0 pb-diagonal-grid opacity-70"
         aria-hidden="true"
       />
 
-      {/* Bold diagonal orange & lavender geometric bands */}
+      {/* Subtle corner accent kept clear of headline and CTAs */}
       <div
-        className="pointer-events-none absolute inset-0 overflow-hidden"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
         aria-hidden="true"
       >
         <div
-          className="absolute -right-[18%] top-[14%] h-[420px] w-[72%] md:h-[520px] md:w-[58%] rounded-[3.5rem] bg-[#c7b4ff] opacity-90"
-          style={{
-            transform: `translate3d(0, ${lavenderShift}px, 0) rotate(-13deg)`,
-            transition: "transform 0.08s linear",
-          }}
-        />
-        <div
-          className="absolute -right-[10%] top-[36%] h-[320px] w-[62%] md:h-[420px] md:w-[52%] rounded-[3.5rem] bg-[#ff5c16]"
-          style={{
-            transform: `translate3d(0, ${orangeShift}px, 0) rotate(-13deg)`,
-            transition: "transform 0.08s linear",
-          }}
-        />
-        <div
-          className="hidden sm:block absolute left-[-8%] bottom-[-6%] h-48 w-72 rounded-[2.5rem] bg-[#ff5c16]/18 -rotate-12"
+          className="hidden sm:block absolute -left-24 -bottom-24 h-48 w-72 rounded-[2.5rem] bg-[#ff5c16]/14 -rotate-12"
         />
       </div>
 
-      <div className="container relative pt-10 pb-16 sm:pt-14 sm:pb-24 md:pt-16 md:pb-28">
+      <div className="container relative z-10 pt-10 pb-16 sm:pt-14 sm:pb-24 md:pt-16 md:pb-28">
         {/* Eyebrow pill */}
-        <div className="pb-hero-rise inline-flex items-center gap-2 rounded-full border border-[#121110]/14 bg-white/85 backdrop-blur-sm px-3.5 py-1.5 pb-mono text-[11px] font-medium text-[#121110]">
-          <Sparkles className="h-3.5 w-3.5 text-[#ff5c16]" aria-hidden="true" />
+        <div className="relative z-10 pb-hero-rise inline-flex items-center gap-2 rounded-full border border-[#121110]/14 bg-white/90 backdrop-blur-sm px-3.5 py-1.5 pb-mono text-[11px] font-medium text-[#121110]">
+          <Sparkles className="h-3.5 w-3.5 text-[#ff5c16] shrink-0" aria-hidden="true" />
           <span>Crypto &amp; Web3 · AI · Robotics — real challenges, reviewable work</span>
         </div>
 
         {/* Headline */}
         <h1
-          className="pb-hero-rise pb-display-tight normal-case mt-6 text-[#121110] text-[clamp(2.25rem,5.2vw,4.5rem)] leading-[1.02] max-w-[18ch]"
+          className="relative z-10 pb-hero-rise pb-display-tight normal-case mt-6 text-[#121110] text-[clamp(2.25rem,5.2vw,4.5rem)] leading-[1.02] max-w-[18ch]"
           style={{ animationDelay: "70ms" }}
         >
           Connect with the builder who can{" "}
@@ -91,9 +77,9 @@ export const Hero = () => {
           the work.
         </h1>
 
-        <div className="mt-10 md:mt-14 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+        <div className="relative z-10 mt-10 md:mt-14 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
           {/* Left column: copy + dual CTAs + domains */}
-          <div className="lg:col-span-5">
+          <div className="relative z-20 lg:col-span-5">
             <p
               className="pb-hero-rise text-lg sm:text-xl text-[#433f3a] leading-relaxed max-w-xl"
               style={{ animationDelay: "140ms" }}
@@ -143,7 +129,28 @@ export const Hero = () => {
           </div>
 
           {/* Right column: layered ProofBuild product mockups over diagonal geometry */}
-          <div className="lg:col-span-7 relative min-h-[380px] sm:min-h-[430px] flex items-center justify-center lg:justify-end">
+          <div className="lg:col-span-7 relative z-10 min-h-[380px] sm:min-h-[430px] flex items-center justify-center lg:justify-end">
+            {/* Scoped diagonal orange & lavender bands framed behind mockups */}
+            <div
+              className="pointer-events-none absolute -inset-x-4 -inset-y-6 sm:-inset-y-8 z-0 overflow-hidden rounded-[2.5rem] lg:overflow-visible"
+              aria-hidden="true"
+            >
+              <div
+                className="absolute right-[-6%] top-[4%] h-[280px] w-[96%] sm:h-[340px] sm:w-[92%] lg:right-[-20%] lg:top-[-2%] lg:h-[350px] lg:w-[96%] rounded-[3rem] bg-[#c7b4ff]/90"
+                style={{
+                  transform: `translate3d(0, ${lavenderShift}px, 0) rotate(-11deg)`,
+                  transition: "transform 0.08s linear",
+                }}
+              />
+              <div
+                className="absolute left-[-4%] bottom-[6%] h-[210px] w-[92%] sm:h-[250px] sm:w-[88%] lg:left-auto lg:right-[-16%] lg:bottom-[-4%] lg:h-[270px] lg:w-[90%] rounded-[3rem] bg-[#ff5c16]"
+                style={{
+                  transform: `translate3d(0, ${orangeShift}px, 0) rotate(-11deg)`,
+                  transition: "transform 0.08s linear",
+                }}
+              />
+            </div>
+
             {/* Floating Example Submission Card (top-left behind primary) */}
             <div
               className="pb-hero-card-in hidden sm:block absolute left-0 lg:left-4 top-0 z-10 w-[235px]"
