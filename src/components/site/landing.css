@@ -1,0 +1,381 @@
+/* Scoped ProofBuild landing page design system (MetaMask-inspired bold editorial style) */
+
+.pb-landing {
+  --pb-field: #f5f3ee;
+  --pb-field-alt: #ece8e0;
+  --pb-surface: #ffffff;
+  --pb-ink: #121110;
+  --pb-ink-soft: #433f3a;
+  --pb-ink-muted: #666059;
+  --pb-border: rgba(18, 17, 16, 0.1);
+  --pb-border-strong: rgba(18, 17, 16, 0.18);
+
+  --pb-orange: #ff5c16;
+  --pb-orange-bright: #ff7a3d;
+  --pb-orange-deep: #d94306;
+  --pb-peach: #ffe1d1;
+
+  --pb-lavender: #c7b4ff;
+  --pb-lavender-soft: #ebe4ff;
+  --pb-lavender-deep: #24124a;
+  --pb-plum: #160b29;
+
+  --pb-mint: #cef4d4;
+  --pb-sky: #cbe6ff;
+  --pb-butter: #fff0b8;
+
+  --pb-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --pb-ease-spring: cubic-bezier(0.2, 1.15, 0.3, 1);
+
+  background-color: var(--pb-field);
+  color: var(--pb-ink);
+  font-family: 'Inter Tight', system-ui, sans-serif;
+  overflow-x: clip;
+}
+
+/* Override global Fraunces heading rule ONLY inside the landing page */
+.pb-landing h1,
+.pb-landing h2,
+.pb-landing h3,
+.pb-landing h4,
+.pb-landing .pb-display {
+  font-family: 'Inter Tight', system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.042em;
+  font-optical-sizing: auto;
+}
+
+.pb-landing .pb-display-condensed {
+  font-family: 'Inter Tight', system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.052em;
+  line-height: 0.89;
+  text-transform: uppercase;
+}
+
+.pb-landing .pb-display-tight {
+  font-family: 'Inter Tight', system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.94;
+}
+
+.pb-landing .pb-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Bold editorial shadows */
+.pb-shadow-card {
+  box-shadow:
+    0 2px 0 rgba(18, 17, 16, 0.06),
+    0 20px 50px -24px rgba(18, 17, 16, 0.18);
+}
+
+.pb-shadow-mockup {
+  box-shadow:
+    0 0 0 1px rgba(18, 17, 16, 0.08),
+    0 28px 65px -20px rgba(18, 17, 16, 0.28),
+    0 8px 20px -10px rgba(18, 17, 16, 0.14);
+}
+
+.pb-shadow-dark {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 30px 70px -24px rgba(0, 0, 0, 0.55);
+}
+
+/* Crisp pill buttons */
+.pb-nav-transition {
+  transition-property: all;
+  transition-duration: 500ms;
+  transition-timing-function: var(--pb-ease);
+}
+
+.pb-pill-dark {
+  background-color: var(--pb-ink);
+  color: #f9f8f5;
+  border-radius: 9999px;
+  transition: transform 0.28s var(--pb-ease), background-color 0.25s ease, box-shadow 0.28s var(--pb-ease);
+}
+
+.pb-pill-dark:hover {
+  background-color: #272523;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px -12px rgba(18, 17, 16, 0.45);
+}
+
+.pb-pill-dark:active {
+  transform: translateY(0);
+}
+
+.pb-pill-outline {
+  background-color: rgba(255, 255, 255, 0.85);
+  color: var(--pb-ink);
+  border: 1.5px solid rgba(18, 17, 16, 0.22);
+  border-radius: 9999px;
+  transition: transform 0.28s var(--pb-ease), background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.pb-pill-outline:hover {
+  background-color: #ffffff;
+  border-color: var(--pb-ink);
+  transform: translateY(-2px);
+}
+
+.pb-pill-light {
+  background-color: #ffffff;
+  color: var(--pb-ink);
+  border-radius: 9999px;
+  transition: transform 0.28s var(--pb-ease), background-color 0.25s ease, box-shadow 0.28s var(--pb-ease);
+}
+
+.pb-pill-light:hover {
+  background-color: var(--pb-lavender-soft);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.4);
+}
+
+.pb-pill-outline-light {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #f9f8f5;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  border-radius: 9999px;
+  transition: transform 0.28s var(--pb-ease), background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.pb-pill-outline-light:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.65);
+  transform: translateY(-2px);
+}
+
+/* Tactile card lift */
+.pb-card-lift {
+  transition:
+    transform 0.42s var(--pb-ease),
+    box-shadow 0.42s var(--pb-ease),
+    border-color 0.3s ease;
+}
+
+.pb-card-lift:hover {
+  transform: translateY(-6px);
+  box-shadow:
+    0 2px 0 rgba(18, 17, 16, 0.06),
+    0 28px 60px -24px rgba(18, 17, 16, 0.24);
+}
+
+/* Diagonal geometry primitives */
+.pb-diagonal-grid {
+  background-image:
+    linear-gradient(to right, rgba(18, 17, 16, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(18, 17, 16, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.pb-diagonal-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Staged Hero entrance */
+@keyframes pb-hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pb-hero-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(36px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pb-geo-slide {
+  from {
+    opacity: 0;
+    transform: translate3d(40px, 24px, 0) rotate(-12deg) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(-12deg) scale(1);
+  }
+}
+
+.pb-hero-rise {
+  animation: pb-hero-rise 0.8s var(--pb-ease) both;
+}
+
+.pb-hero-card-in {
+  animation: pb-hero-card-in 0.9s var(--pb-ease) both;
+}
+
+/* Gentle continuous float motion */
+@keyframes pb-float-a {
+  0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+  50% { transform: translateY(-10px) rotate(-0.5deg); }
+}
+
+@keyframes pb-float-b {
+  0%, 100% { transform: translateY(0px) rotate(1.5deg); }
+  50% { transform: translateY(-8px) rotate(0.4deg); }
+}
+
+@keyframes pb-float-c {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-7px); }
+}
+
+.pb-float-a {
+  animation: pb-float-a 7s ease-in-out infinite;
+}
+
+.pb-float-b {
+  animation: pb-float-b 8.2s ease-in-out infinite;
+  animation-delay: -2.4s;
+}
+
+.pb-float-c {
+  animation: pb-float-c 6.4s ease-in-out infinite;
+  animation-delay: -1.1s;
+}
+
+/* Smooth marquee */
+@keyframes pb-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.pb-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: pb-marquee 34s linear infinite;
+}
+
+.pb-marquee-wrap:hover .pb-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Scroll reveal system */
+.pb-reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.72s var(--pb-ease),
+    transform 0.72s var(--pb-ease);
+  will-change: opacity, transform;
+}
+
+.pb-reveal[data-reveal-variant="scale"] {
+  transform: translateY(18px) scale(0.96);
+}
+
+.pb-reveal[data-reveal-variant="left"] {
+  transform: translateX(-24px);
+}
+
+.pb-reveal[data-reveal-variant="right"] {
+  transform: translateX(24px);
+}
+
+.pb-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Accessible focus rings */
+.pb-landing a:focus-visible,
+.pb-landing button:focus-visible {
+  outline: 2.5px solid var(--pb-orange-deep);
+  outline-offset: 3px;
+}
+
+.pb-landing .pb-on-dark a:focus-visible,
+.pb-landing .pb-on-dark button:focus-visible {
+  outline: 2.5px solid var(--pb-lavender);
+  outline-offset: 3px;
+}
+
+/* Stacked deck card offset */
+.pb-deck-card {
+  position: relative;
+}
+
+.pb-deck-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 1.75rem;
+  z-index: 0;
+  transition: transform 0.4s var(--pb-ease);
+}
+
+.pb-deck-card[data-deck="orange"]::before {
+  background: var(--pb-orange);
+  transform: translate(10px, 10px) rotate(1.5deg);
+}
+
+.pb-deck-card[data-deck="lavender"]::before {
+  background: var(--pb-lavender);
+  transform: translate(10px, 10px) rotate(-1.5deg);
+}
+
+.pb-deck-card[data-deck="mint"]::before {
+  background: var(--pb-mint);
+  transform: translate(10px, 10px) rotate(1.2deg);
+}
+
+.pb-deck-card:hover::before {
+  transform: translate(14px, 14px) rotate(0deg);
+}
+
+.pb-deck-card > .pb-deck-inner {
+  position: relative;
+  z-index: 1;
+  transition: transform 0.4s var(--pb-ease);
+}
+
+.pb-deck-card:hover > .pb-deck-inner {
+  transform: translate(-3px, -4px);
+}
+
+/* Respect prefers-reduced-motion everywhere */
+@media (prefers-reduced-motion: reduce) {
+  .pb-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .pb-hero-rise,
+  .pb-hero-card-in,
+  .pb-float-a,
+  .pb-float-b,
+  .pb-float-c,
+  .pb-marquee-track {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .pb-card-lift:hover,
+  .pb-pill-dark:hover,
+  .pb-pill-outline:hover,
+  .pb-pill-light:hover,
+  .pb-pill-outline-light:hover,
+  .pb-deck-card:hover > .pb-deck-inner,
+  .pb-deck-card:hover::before {
+    transform: none !important;
+  }
+}

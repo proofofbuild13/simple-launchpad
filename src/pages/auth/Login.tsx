@@ -4,11 +4,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import { Building2, Code2, Home, Loader2, LockKeyhole } from "lucide-react";
+import { ArrowUpRight, Building2, Code2, Loader2, LockKeyhole } from "lucide-react";
 import { getRoleHomePath } from "@/lib/authNavigation";
+import { AuthShell } from "./AuthShell";
 
 type AccountType = "startup" | "builder";
 
@@ -84,117 +84,202 @@ export default function Login() {
     navigate(destination);
   };
 
+  const deckTone = accountType === "startup" ? "lavender" : accountType === "builder" ? "mint" : "orange";
+
   return (
-    <div className="min-h-screen bg-muted/30">
-      <header className="border-b bg-background">
-        <div className="container flex h-16 max-w-6xl items-center justify-between">
-          <Button asChild variant="ghost" size="sm">
-            <Link to="/">
-              <Home className="mr-2 h-4 w-4" />
-              Home
-            </Link>
-          </Button>
-          <Link to="/" className="inline-flex items-center gap-2">
-            <img src="/logo.png" alt="" className="h-7 w-7 object-contain" />
-            <span className="font-display font-semibold">proof_of_Build</span>
-          </Link>
+    <AuthShell
+      accent="split"
+      mainClassName="container grid min-h-[calc(100vh-5rem)] max-w-6xl items-center gap-10 py-10 sm:py-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12"
+    >
+      <section className="space-y-6">
+        <div className="pb-auth-rise inline-flex items-center gap-2 rounded-full border border-[#121110]/14 bg-white/90 backdrop-blur-sm px-3.5 py-1.5 pb-auth-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#121110]">
+          <LockKeyhole className="h-3.5 w-3.5 text-[#ff5c16]" aria-hidden="true" />
+          <span>Member sign in</span>
         </div>
-      </header>
 
-      <main className="container grid min-h-[calc(100vh-4rem)] max-w-6xl items-center gap-8 py-8 lg:grid-cols-[0.85fr_1.15fr]">
-        <section className="space-y-5">
-          <div className="inline-flex items-center gap-2 rounded-full border bg-background px-3 py-1.5 text-sm text-muted-foreground">
-            <LockKeyhole className="h-4 w-4 text-primary" />
-            Member sign in
+        <h1
+          className="pb-auth-rise pb-auth-display-condensed text-[#121110] text-[clamp(2.8rem,6.5vw,5rem)]"
+          style={{ animationDelay: "60ms" }}
+        >
+          Welcome{" "}
+          <span className="inline-block bg-[#ff5c16] text-[#121110] px-3 pb-1 pt-0.5 rounded-2xl -rotate-1 shadow-[0_14px_28px_-14px_rgba(255,92,22,0.5)]">
+            back.
+          </span>
+        </h1>
+
+        <p
+          className="pb-auth-rise max-w-md text-base sm:text-lg leading-relaxed text-[#433f3a]"
+          style={{ animationDelay: "120ms" }}
+        >
+          Choose the account you use on ProofBuild. Startups and builders each go to their own workspace.
+        </p>
+
+        <div
+          className="pb-auth-rise grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3 pt-2 max-w-md"
+          style={{ animationDelay: "180ms" }}
+        >
+          <div className="flex items-start gap-3.5 rounded-2xl border border-[#121110]/10 bg-white/85 backdrop-blur-sm p-4 pb-auth-shadow-card">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#c7b4ff] text-[#121110]">
+              <Building2 className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="text-sm font-bold tracking-[-0.02em] text-[#121110]">Startup</p>
+              <p className="text-sm leading-snug text-[#433f3a]">
+                Post challenges and review builder submissions.
+              </p>
+            </div>
           </div>
-          <h1 className="font-display text-4xl font-semibold leading-tight md:text-5xl">Welcome back.</h1>
-          <p className="max-w-lg text-muted-foreground">
-            Choose the account you use on ProofBuild. Startups and builders each go to their own workspace.
-          </p>
-          <div className="space-y-3 pt-2">
-            <div className="flex items-start gap-3 border-b pb-3">
-              <Building2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-              <div>
-                <p className="font-medium">Startup</p>
-                <p className="text-sm text-muted-foreground">Post challenges and review builder submissions.</p>
-              </div>
+
+          <div className="flex items-start gap-3.5 rounded-2xl border border-[#121110]/10 bg-white/85 backdrop-blur-sm p-4 pb-auth-shadow-card">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#160b29] text-[#f9f8f5]">
+              <Code2 className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="text-sm font-bold tracking-[-0.02em] text-[#121110]">Builder</p>
+              <p className="text-sm leading-snug text-[#433f3a]">
+                Find challenges, submit work, and grow your profile.
+              </p>
             </div>
-            <div className="flex items-start gap-3">
-              <Code2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-              <div>
-                <p className="font-medium">Builder</p>
-                <p className="text-sm text-muted-foreground">Find challenges, submit work, and grow your profile.</p>
+          </div>
+        </div>
+      </section>
+
+      <div
+        className="pb-auth-card-in w-full max-w-xl justify-self-center lg:justify-self-end"
+        style={{ animationDelay: "100ms" }}
+      >
+        <div className="pb-auth-deck" data-deck={deckTone}>
+          <div className="pb-auth-deck-inner overflow-hidden rounded-[2rem] border border-[#121110]/12 bg-white pb-auth-shadow-mockup">
+            <div className="flex items-center justify-between gap-3 bg-[#121110] px-6 py-3.5 text-[#f9f8f5]">
+              <div className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#ff5c16]" aria-hidden="true" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#c7b4ff]" aria-hidden="true" />
+                <span className="ml-1 pb-auth-mono text-[10px] uppercase tracking-[0.14em] text-white/75">
+                  ProofBuild access
+                </span>
+              </div>
+              <span className="pb-auth-mono text-[10px] uppercase tracking-[0.12em] text-[#ff7a3d]">
+                {accountType === "startup"
+                  ? "Startup"
+                  : accountType === "builder"
+                    ? "Builder"
+                    : "Select role"}
+              </span>
+            </div>
+
+            <div className="p-6 sm:p-8">
+              <div className="mb-6 space-y-1.5">
+                <h2 className="pb-auth-display-tight text-2xl sm:text-[1.75rem] text-[#121110]">
+                  Sign in to your account
+                </h2>
+                <p className="text-sm text-[#433f3a]">
+                  {accountType
+                    ? `Continue to your ${accountType === "startup" ? "Startup" : "Builder"} space.`
+                    : "Select Startup or Builder, then enter your email and password."}
+                </p>
+              </div>
+
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="space-y-2">
+                  <Label
+                    id="account-type-label"
+                    className="text-[13px] font-semibold text-[#121110]"
+                  >
+                    Account type
+                  </Label>
+                  <Tabs
+                    value={accountType}
+                    onValueChange={(value) => setAccountType(value as AccountType)}
+                  >
+                    <TabsList
+                      aria-labelledby="account-type-label"
+                      className="grid h-12 w-full grid-cols-2 rounded-full border border-[#121110]/10 bg-[#ece8e0] p-1"
+                    >
+                      <TabsTrigger
+                        value="startup"
+                        className="gap-2 rounded-full text-sm font-semibold text-[#433f3a] transition-colors data-[state=active]:bg-[#c7b4ff] data-[state=active]:text-[#121110] data-[state=active]:shadow-sm focus-visible:ring-0 focus-visible:ring-offset-0"
+                      >
+                        <Building2 className="h-4 w-4" aria-hidden="true" />
+                        Startup
+                      </TabsTrigger>
+                      <TabsTrigger
+                        value="builder"
+                        className="gap-2 rounded-full text-sm font-semibold text-[#433f3a] transition-colors data-[state=active]:bg-[#160b29] data-[state=active]:text-white data-[state=active]:shadow-sm focus-visible:ring-0 focus-visible:ring-offset-0"
+                      >
+                        <Code2 className="h-4 w-4" aria-hidden="true" />
+                        Builder
+                      </TabsTrigger>
+                    </TabsList>
+                  </Tabs>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="email" className="text-[13px] font-semibold text-[#121110]">
+                    Email
+                  </Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@domain.com"
+                    className="pb-auth-input focus-visible:ring-0 focus-visible:ring-offset-0"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="password" className="text-[13px] font-semibold text-[#121110]">
+                    Password
+                  </Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    autoComplete="current-password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter your password"
+                    className="pb-auth-input focus-visible:ring-0 focus-visible:ring-offset-0"
+                  />
+                </div>
+
+                <Button
+                  type="submit"
+                  className="pb-auth-pill-dark mt-2 h-12 w-full text-[15px] font-semibold hover:bg-[#272523] focus-visible:ring-0 focus-visible:ring-offset-0"
+                  disabled={loading || !accountType}
+                >
+                  {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
+                  Sign in as {accountType === "startup" ? "Startup" : accountType === "builder" ? "Builder" : "..."}
+                </Button>
+              </form>
+
+              <div className="mt-6 space-y-3 border-t border-[#121110]/10 pt-5">
+                <p className="text-center text-sm text-[#433f3a]">
+                  New to ProofBuild? Create an account as a:
+                </p>
+                <div className="grid grid-cols-2 gap-3">
+                  <Link
+                    to={registrationPath("startup")}
+                    className="pb-auth-pill-outline inline-flex h-10 items-center justify-center gap-1.5 px-4 text-sm font-semibold"
+                  >
+                    <span>Startup</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    to={registrationPath("builder")}
+                    className="pb-auth-pill-outline inline-flex h-10 items-center justify-center gap-1.5 px-4 text-sm font-semibold"
+                  >
+                    <span>Builder</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
-        </section>
-
-        <Card className="w-full max-w-xl justify-self-center shadow-sm">
-          <CardHeader className="space-y-2">
-            <h2 className="text-2xl font-semibold">Sign in to your account</h2>
-            <p className="text-sm text-muted-foreground">
-              {accountType
-                ? `Continue to your ${accountType === "startup" ? "Startup" : "Builder"} space.`
-                : "Select Startup or Builder, then enter your email and password."}
-            </p>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Label>Account type</Label>
-                <Tabs value={accountType} onValueChange={(value) => setAccountType(value as AccountType)}>
-                  <TabsList className="grid h-11 w-full grid-cols-2">
-                    <TabsTrigger value="startup" className="gap-2">
-                      <Building2 className="h-4 w-4" /> Startup
-                    </TabsTrigger>
-                    <TabsTrigger value="builder" className="gap-2">
-                      <Code2 className="h-4 w-4" /> Builder
-                    </TabsTrigger>
-                  </TabsList>
-                </Tabs>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  autoComplete="current-password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </div>
-              <Button type="submit" className="w-full" disabled={loading || !accountType}>
-                {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Sign in as {accountType === "startup" ? "Startup" : accountType === "builder" ? "Builder" : "..."}
-              </Button>
-            </form>
-
-            <div className="mt-5 space-y-3 border-t pt-4">
-              <p className="text-center text-sm text-muted-foreground">New to ProofBuild? Create an account as a:</p>
-              <div className="grid grid-cols-2 gap-3">
-                <Button asChild variant="outline" size="sm">
-                  <Link to={registrationPath("startup")}>Startup</Link>
-                </Button>
-                <Button asChild variant="outline" size="sm">
-                  <Link to={registrationPath("builder")}>Builder</Link>
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </main>
-    </div>
+        </div>
+      </div>
+    </AuthShell>
   );
 }

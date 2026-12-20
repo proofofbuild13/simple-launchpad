@@ -1,7 +1,6 @@
 import { Link, useSearchParams } from "react-router-dom";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Building2, Code2, Home } from "lucide-react";
+import { ArrowUpRight, Building2, Code2 } from "lucide-react";
+import { AuthShell } from "./AuthShell";
 
 export default function Register() {
   const [sp] = useSearchParams();
@@ -12,68 +11,134 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen bg-muted/30">
-      <header className="border-b bg-background">
-        <div className="container flex h-16 items-center justify-between">
-          <Button variant="ghost" size="sm" asChild>
-            <Link to="/"><Home className="mr-2 h-4 w-4" />Home</Link>
-          </Button>
-          <Link to="/" className="inline-flex items-center gap-2">
-            <img src="/logo.png" alt="" className="h-7 w-7 object-contain" />
-            <span className="font-display font-semibold">proof_of_Build</span>
-          </Link>
+    <AuthShell
+      accent="split"
+      mainClassName="container flex min-h-[calc(100vh-5rem)] max-w-5xl flex-col justify-center py-12 md:py-16"
+    >
+      <div className="mx-auto mb-10 sm:mb-12 max-w-2xl space-y-4 text-center">
+        <div className="pb-auth-rise inline-flex items-center rounded-full bg-[#ffe1d1] border border-[#121110]/10 px-3.5 py-1 pb-auth-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#121110]">
+          Get started
         </div>
-      </header>
-
-      <main className="container max-w-5xl py-10 md:py-16">
-        <div className="mx-auto mb-8 max-w-2xl space-y-3 text-center">
-          <p className="font-mono text-sm text-primary">GET STARTED</p>
-          <h1 className="font-display text-3xl font-semibold md:text-4xl">Choose your account type</h1>
-          <p className="text-muted-foreground">Pick the space that matches what you want to do on ProofBuild.</p>
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-2">
-          <Card className="flex h-full flex-col shadow-sm">
-            <CardHeader className="space-y-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-md bg-primary/10 text-primary">
-                <Building2 className="h-5 w-5" />
-              </div>
-              <div className="space-y-1">
-                <h2 className="text-xl font-semibold">Startup</h2>
-                <p className="text-sm text-muted-foreground">For founders and teams looking for builders.</p>
-              </div>
-            </CardHeader>
-            <CardContent className="flex flex-1 flex-col justify-between gap-6">
-              <p className="text-sm text-muted-foreground">Post a challenge, review submissions, and choose who to work with.</p>
-              <Button asChild className="w-full">
-                <Link to={registrationPath("startup")}>Continue as Startup</Link>
-              </Button>
-            </CardContent>
-          </Card>
-
-          <Card className="flex h-full flex-col shadow-sm">
-            <CardHeader className="space-y-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-md bg-primary/10 text-primary">
-                <Code2 className="h-5 w-5" />
-              </div>
-              <div className="space-y-1">
-                <h2 className="text-xl font-semibold">Builder</h2>
-                <p className="text-sm text-muted-foreground">For people who want to prove their skills through work.</p>
-              </div>
-            </CardHeader>
-            <CardContent className="flex flex-1 flex-col justify-between gap-6">
-              <p className="text-sm text-muted-foreground">Find challenges, submit your work, and build a track record.</p>
-              <Button asChild variant="outline" className="w-full">
-                <Link to={registrationPath("builder")}>Continue as Builder</Link>
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-
-        <p className="mt-8 text-center text-sm text-muted-foreground">
-          Already have an account? <Link to="/login" className="font-medium text-primary hover:underline">Sign in</Link>
+        <h1
+          className="pb-auth-rise pb-auth-display-condensed text-[#121110] text-[clamp(2.5rem,6vw,4.5rem)]"
+          style={{ animationDelay: "60ms" }}
+        >
+          Choose your{" "}
+          <span className="inline-block bg-[#ff5c16] text-[#121110] px-3 pb-1 pt-0.5 rounded-2xl -rotate-1">
+            account
+          </span>{" "}
+          type
+        </h1>
+        <p
+          className="pb-auth-rise text-base sm:text-lg text-[#433f3a] leading-relaxed"
+          style={{ animationDelay: "120ms" }}
+        >
+          Pick the space that matches what you want to do on ProofBuild.
         </p>
-      </main>
-    </div>
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-2">
+        <article
+          className="pb-auth-card-in pb-auth-card-lift relative flex h-full flex-col overflow-hidden rounded-[2.25rem] border border-[#121110]/12 bg-[#c7b4ff] p-8 sm:p-10 text-[#121110] pb-auth-shadow-card"
+          style={{ animationDelay: "140ms" }}
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-14 -top-14 h-44 w-60 rounded-[2.5rem] bg-white/45 -rotate-12"
+          />
+
+          <div className="relative z-10 flex h-full flex-col">
+            <div className="mb-6 flex items-center justify-between gap-3">
+              <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#121110] text-[#c7b4ff]">
+                <Building2 className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <span className="inline-flex items-center rounded-full bg-[#121110] px-3 py-1 pb-auth-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-white">
+                For founders
+              </span>
+            </div>
+
+            <div className="space-y-2 mb-6">
+              <h2 className="pb-auth-display-condensed text-4xl sm:text-[2.7rem] text-[#121110]">
+                Startup
+              </h2>
+              <p className="text-[15px] font-medium text-[#121110]/85">
+                For founders and teams looking for builders.
+              </p>
+            </div>
+
+            <p className="text-sm sm:text-[15px] leading-relaxed text-[#121110]/80 mb-8">
+              Post a challenge, review submissions, and choose who to work with.
+            </p>
+
+            <div className="mt-auto">
+              <Link
+                to={registrationPath("startup")}
+                className="pb-auth-pill-dark inline-flex h-12 sm:h-14 w-full items-center justify-center gap-2 px-6 text-base font-semibold"
+              >
+                <span>Continue as Startup</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </article>
+
+        <article
+          className="pb-auth-card-in pb-auth-card-lift pb-auth-on-dark relative flex h-full flex-col overflow-hidden rounded-[2.25rem] border border-white/12 bg-[#160b29] p-8 sm:p-10 text-[#f9f8f5] pb-auth-shadow-dark"
+          style={{ animationDelay: "200ms" }}
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-14 -top-14 h-44 w-60 rounded-[2.5rem] bg-[#ff5c16]/85 -rotate-12"
+          />
+
+          <div className="relative z-10 flex h-full flex-col">
+            <div className="mb-6 flex items-center justify-between gap-3">
+              <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#ff5c16] text-[#121110]">
+                <Code2 className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <span className="inline-flex items-center rounded-full bg-[#c7b4ff] px-3 py-1 pb-auth-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#121110]">
+                For builders
+              </span>
+            </div>
+
+            <div className="space-y-2 mb-6">
+              <h2 className="pb-auth-display-condensed text-4xl sm:text-[2.7rem] text-white">
+                Builder
+              </h2>
+              <p className="text-[15px] font-medium text-white/85">
+                For people who want to prove their skills through work.
+              </p>
+            </div>
+
+            <p className="text-sm sm:text-[15px] leading-relaxed text-white/75 mb-8">
+              Find challenges, submit your work, and build a track record.
+            </p>
+
+            <div className="mt-auto">
+              <Link
+                to={registrationPath("builder")}
+                className="pb-auth-pill-light inline-flex h-12 sm:h-14 w-full items-center justify-center gap-2 px-6 text-base font-semibold"
+              >
+                <span>Continue as Builder</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <p
+        className="pb-auth-rise mt-10 text-center text-sm text-[#433f3a]"
+        style={{ animationDelay: "260ms" }}
+      >
+        Already have an account?{" "}
+        <Link
+          to="/login"
+          className="font-semibold text-[#121110] underline decoration-[#ff5c16] decoration-2 underline-offset-4 hover:text-[#d94306] transition-colors rounded-sm"
+        >
+          Sign in
+        </Link>
+      </p>
+    </AuthShell>
   );
 }

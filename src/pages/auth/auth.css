@@ -1,0 +1,316 @@
+/* Scoped ProofBuild authentication design system — mirrors the landing page theme */
+
+.pb-auth {
+  --pb-field: #f5f3ee;
+  --pb-field-alt: #ece8e0;
+  --pb-surface: #ffffff;
+  --pb-input-bg: #f9f8f5;
+  --pb-ink: #121110;
+  --pb-ink-soft: #433f3a;
+  --pb-ink-muted: #666059;
+  --pb-border: rgba(18, 17, 16, 0.12);
+  --pb-border-strong: rgba(18, 17, 16, 0.22);
+
+  --pb-orange: #ff5c16;
+  --pb-orange-bright: #ff7a3d;
+  --pb-orange-deep: #d94306;
+  --pb-peach: #ffe1d1;
+
+  --pb-lavender: #c7b4ff;
+  --pb-lavender-soft: #ebe4ff;
+  --pb-lavender-deep: #24124a;
+  --pb-plum: #160b29;
+
+  --pb-mint: #cef4d4;
+
+  --pb-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  position: relative;
+  min-height: 100vh;
+  background-color: var(--pb-field);
+  color: var(--pb-ink);
+  font-family: "Inter Tight", system-ui, sans-serif;
+  overflow-x: clip;
+}
+
+/* Override global Fraunces headings ONLY inside auth pages */
+.pb-auth h1,
+.pb-auth h2,
+.pb-auth h3,
+.pb-auth h4,
+.pb-auth .pb-auth-display {
+  font-family: "Inter Tight", system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.042em;
+  font-optical-sizing: auto;
+}
+
+.pb-auth .pb-auth-display-condensed {
+  font-family: "Inter Tight", system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.052em;
+  line-height: 0.91;
+  text-transform: uppercase;
+}
+
+.pb-auth .pb-auth-display-tight {
+  font-family: "Inter Tight", system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+}
+
+.pb-auth .pb-auth-mono {
+  font-family: "JetBrains Mono", monospace;
+}
+
+/* Architectural grid texture matching landing page */
+.pb-auth-grid {
+  background-image:
+    linear-gradient(to right, rgba(18, 17, 16, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(18, 17, 16, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Bold editorial shadows */
+.pb-auth-shadow-card {
+  box-shadow:
+    0 2px 0 rgba(18, 17, 16, 0.06),
+    0 20px 50px -24px rgba(18, 17, 16, 0.18);
+}
+
+.pb-auth-shadow-mockup {
+  box-shadow:
+    0 0 0 1px rgba(18, 17, 16, 0.08),
+    0 28px 65px -20px rgba(18, 17, 16, 0.24),
+    0 8px 20px -10px rgba(18, 17, 16, 0.12);
+}
+
+.pb-auth-shadow-dark {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 30px 70px -24px rgba(0, 0, 0, 0.5);
+}
+
+/* Stacked deck card offset */
+.pb-auth-deck {
+  position: relative;
+}
+
+.pb-auth-deck::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 2rem;
+  z-index: 0;
+  transform: translate(6px, 6px) rotate(0.6deg);
+  transition: transform 0.4s var(--pb-ease);
+}
+
+@media (min-width: 640px) {
+  .pb-auth-deck::before {
+    transform: translate(10px, 10px) rotate(0.85deg);
+  }
+}
+
+.pb-auth-deck[data-deck="orange"]::before {
+  background: var(--pb-orange);
+}
+
+.pb-auth-deck[data-deck="lavender"]::before {
+  background: var(--pb-lavender);
+}
+
+.pb-auth-deck[data-deck="mint"]::before {
+  background: var(--pb-mint);
+}
+
+.pb-auth-deck > .pb-auth-deck-inner {
+  position: relative;
+  z-index: 1;
+}
+
+/* Crisp pill buttons */
+.pb-auth-pill-dark {
+  background-color: var(--pb-ink);
+  color: #f9f8f5;
+  border-radius: 9999px;
+  transition:
+    transform 0.28s var(--pb-ease),
+    background-color 0.25s ease,
+    box-shadow 0.28s var(--pb-ease),
+    opacity 0.2s ease;
+}
+
+.pb-auth-pill-dark:hover:not(:disabled) {
+  background-color: #272523;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px -12px rgba(18, 17, 16, 0.45);
+}
+
+.pb-auth-pill-dark:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.pb-auth-pill-dark:disabled {
+  background-color: rgba(18, 17, 16, 0.36);
+  color: rgba(249, 248, 245, 0.9);
+  cursor: not-allowed;
+}
+
+.pb-auth-pill-outline {
+  background-color: rgba(255, 255, 255, 0.88);
+  color: var(--pb-ink);
+  border: 1.5px solid var(--pb-border-strong);
+  border-radius: 9999px;
+  transition:
+    transform 0.28s var(--pb-ease),
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.pb-auth-pill-outline:hover:not(:disabled) {
+  background-color: #ffffff;
+  border-color: var(--pb-ink);
+  transform: translateY(-2px);
+}
+
+.pb-auth-pill-outline:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.pb-auth-pill-light {
+  background-color: #ffffff;
+  color: var(--pb-ink);
+  border-radius: 9999px;
+  transition:
+    transform 0.28s var(--pb-ease),
+    background-color 0.25s ease,
+    box-shadow 0.28s var(--pb-ease);
+}
+
+.pb-auth-pill-light:hover:not(:disabled) {
+  background-color: var(--pb-lavender-soft);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.4);
+}
+
+.pb-auth-pill-light:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* Tactile card lift */
+.pb-auth-card-lift {
+  transition:
+    transform 0.4s var(--pb-ease),
+    box-shadow 0.4s var(--pb-ease),
+    border-color 0.3s ease;
+}
+
+.pb-auth-card-lift:hover {
+  transform: translateY(-5px);
+}
+
+/* Form controls */
+.pb-auth-input {
+  height: 2.875rem;
+  border-radius: 0.875rem;
+  border: 1.5px solid rgba(18, 17, 16, 0.16);
+  background-color: var(--pb-input-bg);
+  color: var(--pb-ink);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.pb-auth-input::placeholder {
+  color: var(--pb-ink-muted);
+  opacity: 0.85;
+}
+
+.pb-auth-input:hover:not(:disabled) {
+  border-color: rgba(18, 17, 16, 0.3);
+}
+
+.pb-auth-input:focus-visible {
+  background-color: #ffffff;
+  border-color: var(--pb-ink);
+  outline: 2.5px solid var(--pb-orange-deep);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* Accessible focus rings */
+.pb-auth a:focus-visible,
+.pb-auth button:focus-visible,
+.pb-auth [role="tab"]:focus-visible {
+  outline: 2.5px solid var(--pb-orange-deep);
+  outline-offset: 3px;
+}
+
+.pb-auth .pb-auth-on-dark a:focus-visible,
+.pb-auth .pb-auth-on-dark button:focus-visible {
+  outline: 2.5px solid var(--pb-lavender);
+  outline-offset: 3px;
+}
+
+/* Subtle staged entrance animations */
+@keyframes pb-auth-rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pb-auth-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.pb-auth-rise {
+  animation: pb-auth-rise 0.65s var(--pb-ease) both;
+}
+
+.pb-auth-card-in {
+  animation: pb-auth-card-in 0.72s var(--pb-ease) both;
+}
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .pb-auth-rise,
+  .pb-auth-card-in {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .pb-auth-pill-dark,
+  .pb-auth-pill-outline,
+  .pb-auth-pill-light,
+  .pb-auth-card-lift,
+  .pb-auth-deck::before,
+  .pb-auth-input {
+    transition: none !important;
+  }
+
+  .pb-auth-pill-dark:hover:not(:disabled),
+  .pb-auth-pill-outline:hover:not(:disabled),
+  .pb-auth-pill-light:hover:not(:disabled),
+  .pb-auth-card-lift:hover {
+    transform: none !important;
+  }
+}
+

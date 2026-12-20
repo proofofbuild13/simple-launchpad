@@ -4,6 +4,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { Reveal } from "./Reveal";
 
 const faqs = [
   {
@@ -37,28 +38,40 @@ const faqs = [
 ];
 
 export const FAQ = () => (
-  <section id="faq" className="container py-24 md:py-32 border-t border-border">
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-      <div className="lg:col-span-4">
-        <div className="font-mono text-xs text-signal uppercase tracking-widest mb-3">FAQ</div>
-        <h2 className="font-display text-5xl md:text-6xl text-balance leading-[1.02]">
-          Questions, <em className="text-signal not-italic italic font-light">answered</em>.
-        </h2>
-        <p className="mt-6 text-muted-foreground max-w-sm">Answers for founders and builders working across Crypto/Web3, AI, and Robotics.</p>
-      </div>
-      <div className="lg:col-span-8">
-        <Accordion type="single" collapsible className="w-full">
-          {faqs.map((f, i) => (
-            <AccordionItem key={f.q} value={`item-${i}`} className="border-border">
-              <AccordionTrigger className="text-left font-display text-xl md:text-2xl py-6 hover:no-underline hover:text-signal">
-                {f.q}
-              </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground text-[15px] leading-relaxed pb-6 max-w-2xl">
-                {f.a}
-              </AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
+  <section id="faq" className="bg-[#f5f3ee] py-20 sm:py-28 md:py-32 border-t border-[#121110]/10">
+    <div className="container">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <Reveal className="lg:col-span-4 lg:sticky lg:top-28 lg:self-start">
+          <span className="inline-flex items-center rounded-full bg-[#c7b4ff] text-[#121110] px-3.5 py-1 pb-mono text-[10px] font-semibold uppercase tracking-[0.14em] mb-5">
+            FAQ
+          </span>
+          <h2 className="pb-display-condensed text-[clamp(2.5rem,5.2vw,4.3rem)] text-[#121110]">
+            Questions,{" "}
+            <span className="text-[#d94306]">answered.</span>
+          </h2>
+          <p className="mt-6 text-[#433f3a] max-w-sm leading-relaxed">
+            Answers for founders and builders working across Crypto/Web3, AI, and Robotics.
+          </p>
+        </Reveal>
+
+        <Reveal className="lg:col-span-8" delay={80}>
+          <Accordion type="single" collapsible className="w-full space-y-3">
+            {faqs.map((f, i) => (
+              <AccordionItem
+                key={f.q}
+                value={`item-${i}`}
+                className="rounded-3xl bg-white border border-[#121110]/10 px-6 sm:px-7 overflow-hidden transition-colors data-[state=open]:border-[#121110]/30 data-[state=open]:shadow-[0_14px_34px_-18px_rgba(18,17,16,0.16)]"
+              >
+                <AccordionTrigger className="text-left text-lg sm:text-xl font-bold tracking-[-0.03em] text-[#121110] py-6 hover:no-underline hover:text-[#d94306] transition-colors">
+                  {f.q}
+                </AccordionTrigger>
+                <AccordionContent className="text-[#433f3a] text-[15px] leading-relaxed pb-6 max-w-2xl">
+                  {f.a}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </Reveal>
       </div>
     </div>
   </section>

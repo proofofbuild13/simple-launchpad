@@ -12,6 +12,7 @@ import { FAQ } from "@/components/site/FAQ";
 import { TrustSection } from "@/components/site/TrustSection";
 import { CTA } from "@/components/site/CTA";
 import { Footer } from "@/components/site/Footer";
+import "@/components/site/landing.css";
 
 const orgJsonLd = {
   "@context": "https://schema.org",
@@ -26,7 +27,7 @@ const orgJsonLd = {
 
 const Index = () => {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="pb-landing min-h-screen">
       <Helmet>
         <title>proof_of_Build — Find builders in Crypto/Web3, AI & Robotics</title>
         <meta
