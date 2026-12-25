@@ -5,10 +5,22 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { getRoleHomePath } from "@/lib/authNavigation";
 import { AuthShell } from "./AuthShell";
+import { OAUTH_CONTEXT_KEY } from "./OAuthButtons";
 
-const safeRelativePath = (value: string | null): string | null => {
+const safeRelativePath = (value: string | null | undefined): string | null => {
   if (!value || !value.startsWith("/") || value.startsWith("//")) return null;
   return value;
+};
+
+const readStoredContext = (): { role?: string; redirect?: string; provider?: string } => {
+  try {
+    const raw = sessionStorage.getItem(OAUTH_CONTEXT_KEY);
+    if (!raw) return {};
+    sessionStorage.removeItem(OAUTH_CONTEXT_KEY);
+    return JSON.parse(raw) as { role?: string; redirect?: string; provider?: string };
+  } catch {
+    return {};
+  }
 };
 
 const formatProviderLabel = (provider: string | undefined): string => {
@@ -26,8 +38,9 @@ export default function OAuthCallback() {
     let active = true;
 
     const finishAuth = async () => {
-      const requestedRole = sp.get("role");
-      const safeRedirect = safeRelativePath(sp.get("redirect"));
+      const stored = readStoredContext();
+      const requestedRole = sp.get("role") || stored.role || null;
+      const safeRedirect = safeRelativePath(sp.get("redirect")) ?? safeRelativePath(stored.redirect);
 
       const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
       if (!active) return;
@@ -39,7 +52,7 @@ export default function OAuthCallback() {
       }
 
       const user = sessionData.session.user;
-      const providerLabel = formatProviderLabel(user.app_metadata?.provider);
+      const providerLabel = formatProviderLabel(stored.provider || user.app_metadata?.provider);
       setStatus("Checking your account...");
 
       const { data: existingRoleData, error: roleError } = await supabase

@@ -34,6 +34,8 @@ function GoogleMark() {
   );
 }
 
+export const OAUTH_CONTEXT_KEY = "pb_oauth_context";
+
 interface OAuthButtonsProps {
   role?: "startup" | "builder" | "";
   redirect?: string | null;
@@ -55,11 +57,17 @@ export function OAuthButtons({
     setActiveProvider(provider);
     onLoadingChange?.(true);
 
-    const params = new URLSearchParams();
-    if (role) params.set("role", role);
-    if (redirect) params.set("redirect", redirect);
-    const query = params.toString();
-    const callbackUrl = `${window.location.origin}/auth/callback${query ? `?${query}` : ""}`;
+    try {
+      sessionStorage.setItem(
+        OAUTH_CONTEXT_KEY,
+        JSON.stringify({ role: role || "", redirect: redirect || "", provider })
+      );
+    } catch {
+      // Proceed even if storage is restricted
+    }
+
+    // Use an exact path without query parameters so Supabase Redirect URL allow-list matches strictly.
+    const callbackUrl = `${window.location.origin}/auth/callback`;
 
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
