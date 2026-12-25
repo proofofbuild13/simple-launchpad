@@ -1,12 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { getRoleHomePath } from "@/lib/authNavigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
-import { Check, Code2, Loader2, ShieldCheck } from "lucide-react";
+import { Check, CheckCircle2, Code2, Loader2, LogOut, ShieldCheck } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -44,7 +46,14 @@ const builderPromises = [
   "0% platform fee for builders—you keep the full milestone amount.",
 ];
 
+const formatProvider = (provider: string | undefined) => {
+  if (provider === "google") return "Google";
+  if (provider === "github") return "GitHub";
+  return "OAuth";
+};
+
 export default function RegisterBuilder() {
+  const { user, role, loading: authLoading, roleLoading, refreshRole, signOut } = useAuth();
   const [form, setForm] = useState({
     full_name: "",
     email: "",
@@ -59,17 +68,56 @@ export default function RegisterBuilder() {
   const [agreed, setAgreed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [oauthLoading, setOauthLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
   const [sp] = useSearchParams();
   const requestedRedirect = sp.get("redirect");
-  const redirect = requestedRedirect && requestedRedirect.startsWith("/") && !requestedRedirect.startsWith("//")
-    ? requestedRedirect
-    : "/collective";
+  const redirect =
+    requestedRedirect && requestedRedirect.startsWith("/") && !requestedRedirect.startsWith("//")
+      ? requestedRedirect
+      : getRoleHomePath("builder") || "/collective";
   const redirectQuery = requestedRedirect ? `?redirect=${encodeURIComponent(requestedRedirect)}` : "";
   const signInHref = `/login?role=builder${requestedRedirect ? `&redirect=${encodeURIComponent(requestedRedirect)}` : ""}`;
   const startupSignupHref = `/register/startup${redirectQuery}`;
 
+  // True when a user signed in via Google/GitHub but has not completed role + profile setup yet.
+  const isOAuthCompletion = Boolean(user && !roleLoading && !role);
+  const providerLabel = formatProvider(user?.app_metadata?.provider);
+
+  // Pre-fill profile fields from Google/GitHub metadata when completing OAuth signup.
+  useEffect(() => {
+    if (!user || role) return;
+    const meta = user.user_metadata ?? {};
+    const inferredName = meta.full_name || meta.name || meta.user_name || "";
+    const githubHandle = meta.user_name || meta.preferred_username;
+    const inferredGithub =
+      user.app_metadata?.provider === "github" && githubHandle
+        ? `https://github.com/${githubHandle}`
+        : "";
+
+    setForm((prev) => ({
+      ...prev,
+      full_name: prev.full_name || inferredName,
+      email: prev.email || user.email || "",
+      github: prev.github || inferredGithub,
+    }));
+  }, [user, role]);
+
+  // If already signed in with an existing role (and not in the middle of submitting), route home.
+  useEffect(() => {
+    if (submitting || authLoading || roleLoading || !user || !role) return;
+    const home = getRoleHomePath(role);
+    navigate(role === "admin" || role === "super_admin" ? "/admin" : home || "/dashboard", {
+      replace: true,
+    });
+  }, [authLoading, navigate, role, roleLoading, submitting, user]);
+
   const set = (k: string, v: string) => setForm((p) => ({ ...p, [k]: v }));
+
+  const handleUseDifferentAccount = async () => {
+    await signOut();
+    toast.info("Signed out. You can choose a different account.");
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -79,34 +127,75 @@ export default function RegisterBuilder() {
     }
 
     setLoading(true);
-    const { data, error } = await supabase.auth.signUp({
-      email: form.email,
-      password: form.password,
-      options: {
-        emailRedirectTo: `${window.location.origin}${redirect}`,
-        data: { full_name: form.full_name },
-      },
-    });
-    if (error || !data.user) {
+    setSubmitting(true);
+
+    try {
+      let uid = user?.id ?? null;
+      let avatarUrl: string | null = user?.user_metadata?.avatar_url || null;
+
+      if (!isOAuthCompletion) {
+        const { data, error } = await supabase.auth.signUp({
+          email: form.email,
+          password: form.password,
+          options: {
+            emailRedirectTo: `${window.location.origin}${redirect}`,
+            data: { full_name: form.full_name },
+          },
+        });
+        if (error || !data.user) {
+          toast.error(error?.message ?? "Signup failed");
+          return;
+        }
+        uid = data.user.id;
+        avatarUrl = data.user.user_metadata?.avatar_url || null;
+
+        if (!data.session) {
+          toast.success("Account created! Please check your email to confirm and finish setup.");
+          navigate(signInHref);
+          return;
+        }
+      }
+
+      if (!uid) {
+        toast.error("Could not determine your account ID. Please try again.");
+        return;
+      }
+
+      const { error: roleError } = await supabase
+        .from("user_roles")
+        .insert({ user_id: uid, role: "builder" });
+
+      if (roleError && roleError.code !== "23505") {
+        toast.error(roleError.message || "Could not assign Builder role.");
+        return;
+      }
+
+      const { error: profileError } = await supabase
+        .from("builder_profiles")
+        .upsert({
+          id: uid,
+          full_name: form.full_name.trim(),
+          avatar_url: avatarUrl,
+          skills: form.skills.split(",").map((s) => s.trim()).filter(Boolean),
+          github: form.github.trim() || null,
+          portfolio: form.portfolio.trim() || null,
+          linkedin: form.linkedin.trim() || null,
+          experience_level: form.experience_level || null,
+          domain: form.domain || null,
+        });
+
+      if (profileError) {
+        toast.error(profileError.message || "Could not save Builder profile.");
+        return;
+      }
+
+      await refreshRole();
+      toast.success("Builder profile created");
+      navigate(redirect, { replace: true });
+    } finally {
       setLoading(false);
-      toast.error(error?.message ?? "Signup failed");
-      return;
+      setSubmitting(false);
     }
-    const uid = data.user.id;
-    await supabase.from("user_roles").insert({ user_id: uid, role: "builder" });
-    await supabase.from("builder_profiles").insert({
-      id: uid,
-      full_name: form.full_name,
-      skills: form.skills.split(",").map((s) => s.trim()).filter(Boolean),
-      github: form.github || null,
-      portfolio: form.portfolio || null,
-      linkedin: form.linkedin || null,
-      experience_level: form.experience_level || null,
-      domain: form.domain || null,
-    });
-    setLoading(false);
-    toast.success("Builder profile created");
-    navigate(redirect);
   };
 
   return (
@@ -198,47 +287,61 @@ export default function RegisterBuilder() {
                 </span>
               </div>
               <span className="pb-auth-mono text-[10px] uppercase tracking-[0.12em] text-[#ff7a3d]">
-                Proof of work
+                {isOAuthCompletion ? "Complete profile" : "Proof of work"}
               </span>
             </div>
 
             <div className="p-6 sm:p-8">
               <div className="mb-5 space-y-1.5">
                 <h2 className="pb-auth-display-tight text-2xl sm:text-[1.75rem] text-[#121110]">
-                  Create a Builder account
+                  {isOAuthCompletion ? "Finish your Builder profile" : "Create a Builder account"}
                 </h2>
                 <p className="text-sm text-[#433f3a]">
-                  Add your details and the skills you want to be discovered for.
+                  {isOAuthCompletion
+                    ? "Your account is connected. Add the same profile details below to finish creating your Builder account."
+                    : "Add your details and the skills you want to be discovered for."}
                 </p>
               </div>
 
-              {/* Social signup (Google & GitHub via Supabase OAuth) */}
-              <OAuthButtons
-                role="builder"
-                redirect={redirect}
-                providers={["google", "github"]}
-                disabled={loading}
-                onLoadingChange={setOauthLoading}
-              />
-              <p className="mt-2.5 text-center text-[11px] text-[#666059]">
-                By continuing with Google or GitHub, you agree to the{" "}
-                <Link to="/terms" className="underline underline-offset-2 hover:text-[#121110]">
-                  Terms
-                </Link>{" "}
-                and{" "}
-                <Link to="/privacy" className="underline underline-offset-2 hover:text-[#121110]">
-                  Privacy Policy
-                </Link>
-                .
-              </p>
+              {isOAuthCompletion ? (
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#121110]/12 bg-[#cef4d4]/45 px-4 py-3 text-sm">
+                  <div className="flex items-center gap-2 min-w-0 text-[#121110]">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0" aria-hidden="true" />
+                    <span className="truncate font-medium">
+                      Connected via {providerLabel}: {user?.email}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleUseDifferentAccount}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#121110] underline underline-offset-2 hover:text-[#d94306] shrink-0"
+                  >
+                    <LogOut className="h-3 w-3" aria-hidden="true" />
+                    Switch account
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <OAuthButtons
+                    role="builder"
+                    redirect={redirect}
+                    providers={["google", "github"]}
+                    disabled={loading}
+                    onLoadingChange={setOauthLoading}
+                  />
+                  <p className="mt-2.5 text-center text-[11px] text-[#666059]">
+                    After connecting Google or GitHub, you'll complete this same Builder profile form.
+                  </p>
 
-              <div className="relative my-5 flex items-center">
-                <div className="flex-1 border-t border-[#121110]/12" />
-                <span className="px-3 pb-auth-mono text-[10px] uppercase tracking-[0.14em] text-[#666059]">
-                  or continue with email
-                </span>
-                <div className="flex-1 border-t border-[#121110]/12" />
-              </div>
+                  <div className="relative my-5 flex items-center">
+                    <div className="flex-1 border-t border-[#121110]/12" />
+                    <span className="px-3 pb-auth-mono text-[10px] uppercase tracking-[0.14em] text-[#666059]">
+                      or continue with email
+                    </span>
+                    <div className="flex-1 border-t border-[#121110]/12" />
+                  </div>
+                </>
+              )}
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-1.5">
@@ -300,38 +403,42 @@ export default function RegisterBuilder() {
                   </Select>
                 </div>
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="email" className="text-[13px] font-semibold text-[#121110]">
-                    Email
-                  </Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    autoComplete="email"
-                    required
-                    value={form.email}
-                    onChange={(e) => set("email", e.target.value)}
-                    placeholder="you@domain.com"
-                    className="pb-auth-input focus-visible:ring-0 focus-visible:ring-offset-0"
-                  />
-                </div>
+                {!isOAuthCompletion && (
+                  <>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="email" className="text-[13px] font-semibold text-[#121110]">
+                        Email
+                      </Label>
+                      <Input
+                        id="email"
+                        type="email"
+                        autoComplete="email"
+                        required
+                        value={form.email}
+                        onChange={(e) => set("email", e.target.value)}
+                        placeholder="you@domain.com"
+                        className="pb-auth-input focus-visible:ring-0 focus-visible:ring-offset-0"
+                      />
+                    </div>
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="password" className="text-[13px] font-semibold text-[#121110]">
-                    Password
-                  </Label>
-                  <Input
-                    id="password"
-                    type="password"
-                    autoComplete="new-password"
-                    required
-                    minLength={6}
-                    value={form.password}
-                    onChange={(e) => set("password", e.target.value)}
-                    placeholder="At least 6 characters"
-                    className="pb-auth-input focus-visible:ring-0 focus-visible:ring-offset-0"
-                  />
-                </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="password" className="text-[13px] font-semibold text-[#121110]">
+                        Password
+                      </Label>
+                      <Input
+                        id="password"
+                        type="password"
+                        autoComplete="new-password"
+                        required
+                        minLength={6}
+                        value={form.password}
+                        onChange={(e) => set("password", e.target.value)}
+                        placeholder="At least 6 characters"
+                        className="pb-auth-input focus-visible:ring-0 focus-visible:ring-offset-0"
+                      />
+                    </div>
+                  </>
+                )}
 
                 <div className="space-y-1.5">
                   <Label htmlFor="skills" className="text-[13px] font-semibold text-[#121110]">
@@ -468,7 +575,7 @@ export default function RegisterBuilder() {
                   disabled={loading || oauthLoading || !agreed}
                 >
                   {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
-                  Create Builder account
+                  {isOAuthCompletion ? "Complete Builder account" : "Create Builder account"}
                 </Button>
               </form>
             </div>

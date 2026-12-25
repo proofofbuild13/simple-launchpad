@@ -1,13 +1,15 @@
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowUpRight, Building2, Code2 } from "lucide-react";
+import { ArrowUpRight, Building2, CheckCircle2, Code2 } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
 import { AuthShell } from "./AuthShell";
 
 export default function Register() {
+  const { user, role } = useAuth();
   const [sp] = useSearchParams();
   const redirect = sp.get("redirect");
-  const registrationPath = (role: "startup" | "builder") => {
+  const registrationPath = (targetRole: "startup" | "builder") => {
     const redirectParam = redirect ? `?redirect=${encodeURIComponent(redirect)}` : "";
-    return `/register/${role}${redirectParam}`;
+    return `/register/${targetRole}${redirectParam}`;
   };
 
   return (
@@ -35,6 +37,12 @@ export default function Register() {
         >
           Pick the space that matches what you want to do on ProofBuild.
         </p>
+        {user && !role && (
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#121110]/12 bg-[#cef4d4]/60 px-4 py-1.5 text-xs font-medium text-[#121110]">
+            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700 shrink-0" aria-hidden="true" />
+            <span>Signed in as {user.email} — pick your account type to finish setup.</span>
+          </div>
+        )}
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">

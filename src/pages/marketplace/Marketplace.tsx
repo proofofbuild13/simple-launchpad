@@ -85,6 +85,7 @@ export default function Marketplace() {
   const [builders, setBuilders] = useState<Builder[]>([]);
   const [startups, setStartups] = useState<Startup[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [exp, setExp] = useState<string>("any");
   const [avail, setAvail] = useState<string>("any");
@@ -94,18 +95,30 @@ export default function Marketplace() {
   useEffect(() => {
     let active = true;
     (async () => {
+      setLoadError(null);
       try {
         const [{ data: b, error: bErr }, { data: s, error: sErr }] = await Promise.all([
-          supabase.from("builder_profiles").select(BUILDER_PROFILE_PUBLIC_COLUMNS).order("rating", { ascending: false }),
-          supabase.from("startup_profiles").select("*").order("rating", { ascending: false }),
+          supabase
+            .from("builder_profiles")
+            .select(BUILDER_PROFILE_PUBLIC_COLUMNS)
+            .order("rating", { ascending: false, nullsFirst: false })
+            .order("total_projects", { ascending: false, nullsFirst: false }),
+          supabase
+            .from("startup_profiles")
+            .select("*")
+            .order("rating", { ascending: false, nullsFirst: false }),
         ]);
         if (!active) return;
         setBuilders(bErr ? [] : (b ?? []));
         setStartups(sErr ? [] : (s ?? []));
+        if (user && (bErr || sErr)) {
+          setLoadError((bErr ?? sErr)?.message || "Could not load marketplace profiles.");
+        }
       } catch {
         if (active) {
           setBuilders([]);
           setStartups([]);
+          if (user) setLoadError("Could not load marketplace profiles.");
         }
       } finally {
         if (active) setLoading(false);
@@ -181,6 +194,14 @@ export default function Marketplace() {
           )}
         </div>
       </div>
+
+      {loadError && (
+        <Card className="border-destructive/40 bg-destructive/5">
+          <CardContent className="py-3 text-sm text-destructive">
+            {loadError}
+          </CardContent>
+        </Card>
+      )}
 
       <Tabs defaultValue="builders" className="space-y-6">
         <TabsList>

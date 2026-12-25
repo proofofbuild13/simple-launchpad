@@ -1,4 +1,8 @@
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
+import { useAuth } from "@/contexts/AuthContext";
+import { OAUTH_CONTEXT_KEY } from "@/pages/auth/OAuthButtons";
 import { Nav } from "@/components/site/Nav";
 import { Hero } from "@/components/site/Hero";
 import { HowItWorks } from "@/components/site/HowItWorks";
@@ -26,6 +30,27 @@ const orgJsonLd = {
 };
 
 const Index = () => {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+
+  // If Supabase redirects an OAuth login back to "/" (e.g. Site URL fallback),
+  // forward immediately to /auth/callback so signup/login completes properly.
+  useEffect(() => {
+    const hash = window.location.hash;
+    const search = window.location.search;
+    const hasOAuthReturn = hash.includes("access_token=") || search.includes("code=");
+    let hasPendingOAuth = false;
+    try {
+      hasPendingOAuth = !!sessionStorage.getItem(OAUTH_CONTEXT_KEY);
+    } catch {
+      hasPendingOAuth = false;
+    }
+
+    if (hasOAuthReturn || (hasPendingOAuth && user)) {
+      navigate(`/auth/callback${search}${hash}`, { replace: true });
+    }
+  }, [navigate, user]);
+
   return (
     <div className="pb-landing min-h-screen">
       <Helmet>

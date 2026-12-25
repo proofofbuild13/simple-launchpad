@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { getRoleHomePath } from "@/lib/authNavigation";
 import { AuthShell } from "./AuthShell";
 import { OAUTH_CONTEXT_KEY } from "./OAuthButtons";
@@ -12,47 +14,83 @@ const safeRelativePath = (value: string | null | undefined): string | null => {
   return value;
 };
 
-const readStoredContext = (): { role?: string; redirect?: string; provider?: string } => {
+const peekStoredContext = (): { role?: string; redirect?: string; provider?: string } => {
   try {
     const raw = sessionStorage.getItem(OAUTH_CONTEXT_KEY);
     if (!raw) return {};
-    sessionStorage.removeItem(OAUTH_CONTEXT_KEY);
     return JSON.parse(raw) as { role?: string; redirect?: string; provider?: string };
   } catch {
     return {};
   }
 };
 
-const formatProviderLabel = (provider: string | undefined): string => {
-  if (provider === "google") return "Google";
-  if (provider === "github") return "GitHub";
-  return "OAuth";
+const clearStoredContext = () => {
+  try {
+    sessionStorage.removeItem(OAUTH_CONTEXT_KEY);
+  } catch {
+    // ignore storage errors
+  }
+};
+
+const waitForSession = async (): Promise<Session | null> => {
+  const { data } = await supabase.auth.getSession();
+  if (data.session?.user) return data.session;
+
+  const hasOAuthParams =
+    window.location.hash.includes("access_token=") ||
+    new URLSearchParams(window.location.search).has("code");
+
+  if (!hasOAuthParams) return null;
+
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (session: Session | null) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      sub.subscription.unsubscribe();
+      resolve(session);
+    };
+
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) finish(session);
+    });
+
+    const timer = window.setTimeout(async () => {
+      const retry = await supabase.auth.getSession();
+      finish(retry.data.session ?? null);
+    }, 4000);
+  });
 };
 
 export default function OAuthCallback() {
   const navigate = useNavigate();
   const [sp] = useSearchParams();
+  const { refreshRole } = useAuth();
   const [status, setStatus] = useState("Completing sign-in...");
 
   useEffect(() => {
     let active = true;
 
     const finishAuth = async () => {
-      const stored = readStoredContext();
+      const stored = peekStoredContext();
       const requestedRole = sp.get("role") || stored.role || null;
       const safeRedirect = safeRelativePath(sp.get("redirect")) ?? safeRelativePath(stored.redirect);
 
-      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      const session = await waitForSession();
       if (!active) return;
 
-      if (sessionError || !sessionData.session?.user) {
+      if (!session?.user) {
+        clearStoredContext();
         toast.error("We couldn't complete sign-in. Please try again.");
-        navigate(safeRedirect ? `/login?redirect=${encodeURIComponent(safeRedirect)}` : "/login", { replace: true });
+        navigate(
+          safeRedirect ? `/login?redirect=${encodeURIComponent(safeRedirect)}` : "/login",
+          { replace: true }
+        );
         return;
       }
 
-      const user = sessionData.session.user;
-      const providerLabel = formatProviderLabel(stored.provider || user.app_metadata?.provider);
+      const user = session.user;
       setStatus("Checking your account...");
 
       const { data: existingRoleData, error: roleError } = await supabase
@@ -64,66 +102,52 @@ export default function OAuthCallback() {
       if (!active) return;
 
       if (roleError) {
+        clearStoredContext();
         toast.error("Signed in, but couldn't verify your role. Please sign in again.");
         navigate("/login", { replace: true });
         return;
       }
 
+      // Existing account: refresh role in AuthContext and route straight to their workspace.
       if (existingRoleData?.role) {
+        clearStoredContext();
+        await refreshRole();
+        if (!active) return;
         const home = getRoleHomePath(existingRoleData.role);
-        navigate(safeRedirect || home || "/dashboard", { replace: true });
+        if (existingRoleData.role === "admin" || existingRoleData.role === "super_admin") {
+          navigate(safeRedirect || "/admin", { replace: true });
+        } else {
+          navigate(safeRedirect || home || "/dashboard", { replace: true });
+        }
         return;
       }
 
-      const meta = user.user_metadata ?? {};
-      const fullName =
-        meta.full_name || meta.name || meta.user_name || user.email?.split("@")[0] || "Member";
+      // Brand-new OAuth account: send them through the same full account-creation form
+      // (with their Google/GitHub details pre-filled) rather than auto-creating a blank profile.
+      clearStoredContext();
+      const redirectParam = safeRedirect ? `?redirect=${encodeURIComponent(safeRedirect)}` : "";
 
       if (requestedRole === "builder") {
-        setStatus("Setting up your Builder profile...");
-        const githubHandle = meta.user_name || meta.preferred_username;
-        const githubUrl = githubHandle ? `https://github.com/${githubHandle}` : null;
-
-        await supabase.from("user_roles").insert({ user_id: user.id, role: "builder" });
-        await supabase.from("builder_profiles").upsert({
-          id: user.id,
-          full_name: fullName,
-          avatar_url: meta.avatar_url || null,
-          github: githubUrl,
-        });
-
-        toast.success(`Builder account connected via ${providerLabel}`);
-        navigate(safeRedirect || getRoleHomePath("builder") || "/collective", { replace: true });
+        toast.info("One more step — complete your Builder profile to finish signup.");
+        navigate(`/register/builder${redirectParam}`, { replace: true });
         return;
       }
 
       if (requestedRole === "startup") {
-        setStatus("Setting up your Startup profile...");
-        await supabase.from("user_roles").insert({ user_id: user.id, role: "startup" });
-        await supabase.from("startup_profiles").upsert({
-          id: user.id,
-          company_name: fullName,
-          founder_name: fullName,
-        });
-
-        toast.success(`Startup account connected via ${providerLabel}`);
-        navigate(safeRedirect || getRoleHomePath("startup") || "/startup", { replace: true });
+        toast.info("One more step — complete your Startup profile to finish signup.");
+        navigate(`/register/startup${redirectParam}`, { replace: true });
         return;
       }
 
-      // New OAuth user without an explicit role — send them to choose Startup or Builder.
-      navigate(
-        safeRedirect ? `/register?redirect=${encodeURIComponent(safeRedirect)}` : "/register",
-        { replace: true }
-      );
+      toast.info("Choose Startup or Builder to finish creating your account.");
+      navigate(`/register${redirectParam}`, { replace: true });
     };
 
-    const timer = window.setTimeout(finishAuth, 120);
+    finishAuth();
     return () => {
       active = false;
-      window.clearTimeout(timer);
     };
-  }, [navigate, sp]);
+  }, [navigate, refreshRole, sp]);
 
   return (
     <AuthShell accent="split" mainClassName="container flex min-h-[calc(100vh-5rem)] items-center justify-center">
